@@ -20,5 +20,5 @@ No Git Bash a variável vai na frente (`WHISPER_MODELO=medium python src/voz.py`
 - `BEATRIZ_RENDER`: outra pasta pros arquivos pesados (um projeto ocupa de 1 a 3 GB).
 - `BEATRIZ_PARTES`: quantas partes renderizam ao mesmo tempo. Com menos de 16 GB de memória, use 2.
 
-## Teste
-`python "<skill>/tests/teste_sintetico.py"` faz um vídeo curto do começo ao fim, sem material da cliente e sem chave. Se terminar com `TESTE OK`, está tudo pronto.
+## Teste (opcional)
+Precisa de um componente a mais: `python -m pip install scikit-image`. Depois, `python "<skill>/tests/teste_sintetico.py"` faz um vídeo curto do começo ao fim, sem material da cliente e sem chave. Se terminar com `TESTE OK`, está tudo pronto.

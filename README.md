@@ -14,7 +14,7 @@ Mac:
 ```bash
 git clone --depth 1 https://github.com/diogenesregis/beatriz-video-skill ~/.claude/skills/beatriz-video
 ```
-Já tem? `git -C <pasta> pull`. Depois siga `references/instalacao.md` e rode o teste. Se a skill não aparecer, abra uma conversa nova ou leia o `SKILL.md` direto.
+Já tem? `git -C <pasta> pull`. Depois siga `references/instalacao.md` (o teste é opcional). Se a skill não aparecer, abra uma conversa nova ou leia o `SKILL.md` direto.
 
 As fontes e os logos da cliente não estão aqui. O `projeto_novo.py` pega da pasta dela no OneDrive da agência.
 
