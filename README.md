@@ -22,4 +22,4 @@ As fontes e os logos da cliente não estão aqui. O `projeto_novo.py` pega da pa
 - `assets/modelos/yunet.onnx`: detector de rosto YuNet, OpenCV Zoo (licença MIT).
 - `assets/modelos/modnet_q.onnx`: recorte de retrato MODNet, versão ONNX de Xenova/modnet (licença Apache 2.0).
 
-O teste em `.github/workflows` roda a skill inteira num Windows limpo a cada mudança, com imagem e voz sintéticas.
+`tests/teste_sintetico.py` roda a skill inteira com imagem e voz sintéticas. Passou num Windows limpo em 22/12/2026.

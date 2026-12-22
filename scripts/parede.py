@@ -24,7 +24,9 @@ def prepara(modo='auto'):
     M = [recorte(q[:HR]) for q in Q]; topo = []
     for m in M:
         ys = np.where((m[:, int(md['cx'] - 160):int(md['cx'] + 160)] > .5).sum(1) > 40)[0]; topo.append(ys[0] if len(ys) else HR)
-    cab = float(np.percentile(topo, 4))
+    # trava: o recorte tem que cobrir o rosto e a testa; se falhar, a parede não é refeita (apagaria parte da cabeça)
+    x0, x1, y0, y1 = int(md['cx'] - md['w'] * .3), int(md['cx'] + md['w'] * .3), int(md['olhos'] - (md['boca'] - md['olhos']) * .9), int(min(HR, md['boca'])); cobre = np.mean([(m[y0:y1, x0:x1] > .6).mean() > .93 for m in M])
+    cab = min(float(np.percentile(topo, 4)), md['olhos'] - .75 * (md['queixo'] - md['olhos']))
     P = np.stack([q[:HR] for q in Q]).astype(np.float32); P[np.stack(M) > .12] = np.nan
     with np.errstate(all='ignore'):
         import warnings; warnings.simplefilter('ignore'); med = np.nanmedian(P, 0)
@@ -37,6 +39,7 @@ def prepara(modo='auto'):
     if tem:
         r = np.where(claro[:int(cab + 60)].sum(1) > 14)[0]; base = int(r[-1]) + 1
     print(f"rosto: olhos {md['olhos']:.0f}, boca {md['boca']:.0f}, queixo {md['queixo']:.0f} (pior {qx:.0f}), cabelo {cab:.0f}, centro x {md['cx']:.0f} | câmera mexe {cam:.1f} px | letreiro na parede: {'sim, até y %d' % base if tem else 'não'}")
+    if modo == 'auto' and tem and cobre < .95 and not os.environ.get('BEATRIZ_SEM_TRAVA'): modo = 'original'; print(f'-> parede mantida como foi gravada: o recorte do cabelo falhou em {100 - cobre * 100:.0f}% das amostras')
     if modo == 'auto' and (not tem or cam > 8):
         modo = 'original'; print('-> parede mantida como foi gravada:', 'não há letreiro' if not tem else 'a câmera se mexe, refazer a parede ficaria falso')
     # enquadramentos. z = zoom, T = topo do recorte no bruto. O queixo nunca passa da linha TEXTO - 15.

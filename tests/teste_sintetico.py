@@ -6,7 +6,7 @@ for s in (sys.stdout, sys.stderr): s.reconfigure(encoding='utf-8')
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 SK = Path(__file__).resolve().parent.parent; T = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()) / 'João Ação é teste'; T.mkdir(parents=True, exist_ok=True)   # acento e espaço de propósito
-os.environ.update(BEATRIZ_RENDER=str(T / 'render'), BEATRIZ_PARTES=os.environ.get('BEATRIZ_PARTES', '2'), WHISPER_MODELO=os.environ.get('WHISPER_MODELO', 'small'), PYTHONUTF8='1')
+os.environ.update(BEATRIZ_RENDER=str(T / 'render'), BEATRIZ_PARTES=os.environ.get('BEATRIZ_PARTES', '2'), WHISPER_MODELO=os.environ.get('WHISPER_MODELO', 'small'), PYTHONUTF8='1', BEATRIZ_SEM_TRAVA='1')   # sem a trava: o teste precisa passar pela parede refeita
 def roda(*c, **k): print('>', *[Path(str(x)).name for x in c][:6], flush=True); subprocess.run([str(x) for x in c], check=True, **k)
 sis = next(f for f in ('C:/Windows/Fonts/arial.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf') if os.path.exists(f))
 # marca falsa, com a mesma organização de pastas da verdadeira
@@ -31,10 +31,11 @@ a = np.concatenate(P) + np.random.default_rng(0).normal(0, 1e-4, sum(map(len, P)
 from skimage import data
 r = cv2.cvtColor(data.astronaut(), cv2.COLOR_RGB2BGR); g = cv2.resize(r[:400, 60:400], None, fx=2.6, fy=2.6, interpolation=cv2.INTER_CUBIC); m = np.zeros(g.shape[:2], np.uint8); cv2.ellipse(m, (430, 330), (230, 330), 0, 0, 360, 255, -1); cv2.rectangle(m, (60, 700), (860, 1040), 255, -1); al = cv2.GaussianBlur(m, (0, 0), 6).astype(np.float32)[..., None] / 255
 X, Y = np.meshgrid(np.linspace(0, 1, 1080), np.linspace(0, 1, 1920)); bg = np.stack([45 + 25 * X, 20 + 12 * X, 110 + 50 * (1 - X) + 20 * Y], -1).astype(np.float32); im = Image.fromarray(np.zeros((1920, 1080), np.uint8)); d = ImageDraw.Draw(im); ft = ImageFont.truetype(sis, 190); d.text((200, 20), 'LETREIRO', font=ft, fill=255); d.text((200, 230), 'CORTADO', font=ft, fill=255); l = np.asarray(im).astype(np.float32)[..., None] / 255; bg = bg * (1 - l) + np.float32([140, 180, 208]) * l
-p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', '30', '-i', '-', '-f', 'f32le', '-ar', '48000', '-ac', '1', '-i', str(T / 'a.f32'), '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(T / 'bruto ção.mov')], stdin=subprocess.PIPE); rg = np.random.default_rng(1)
+p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1080x1920', '-r', '30', '-i', '-', '-f', 'f32le', '-ar', '48000', '-ac', '1', '-i', str(T / 'a.f32'), '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv,zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt2020,zscale=t=arib-std-b67:m=bt2020nc:r=tv,format=yuv420p10le', '-c:v', 'libx265', '-preset', 'ultrafast', '-crf', '16', '-x265-params', 'log-level=error', '-tag:v', 'hvc1', '-color_trc', 'arib-std-b67', '-color_primaries', 'bt2020', '-colorspace', 'bt2020nc', '-c:a', 'aac', '-shortest', str(T / 'bruto ção.mov')], stdin=subprocess.PIPE); rg = np.random.default_rng(1)
 for n in range(int(D * 30)):
     f = bg.copy(); dx, dy = int(8 * np.sin(n / 17)), int(6 * np.sin(n / 11)); y, x = 600 + dy, 110 + dx; h, w = g.shape[:2]; f[y:y + h, x:x + w] = f[y:y + h, x:x + w] * (1 - al) + g * al; p.stdin.write(np.clip(f + rg.normal(0, 1.5, f.shape), 0, 255).astype(np.uint8).tobytes())
-p.stdin.close(); assert p.wait() == 0
+p.stdin.close(); assert p.wait() == 0   # HDR HLG 10 bits, como o iPhone dela grava
+sys.path.insert(0, str(SK / 'scripts')); import comum; assert comum.info(T / 'bruto ção.mov')['hdr'], 'o bruto do teste deveria ser HDR'
 # roteiro do teste: usa placa, tela do termo, banco, caixinha e cartela
 PJ = T / 'Projeto ção'; py = sys.executable; roda(py, SK / 'scripts' / 'projeto_novo.py', PJ, '--marca', M); E = PJ / 'edit'
 (E / 'src' / 'roteiro.py').write_text(f'''VEL = 1.12
