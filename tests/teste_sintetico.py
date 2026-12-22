@@ -19,7 +19,8 @@ FR = ['Seu contrato foi assinado sem registro?', 'Isso pode trazer problema no f
 esp = shutil.which('espeak-ng') or next((p for p in ('C:/Program Files/eSpeak NG/espeak-ng.exe',) if os.path.exists(p)), None)
 for i, f in enumerate(FR):
     o = T / f'f{i}.wav'
-    if esp: roda(esp, '-v', 'pt-br', '-s', '140', '-w', o, f)
+    (T / 'frase.txt').write_text(f, encoding='utf-8')
+    if esp: roda(esp, '-v', 'pt-br', '-s', '140', '-b', '1', '-w', o.name, '-f', 'frase.txt', cwd=T)   # nome relativo: o espeak não aceita acento no caminho
     elif platform.system() == 'Darwin': roda('say', '-v', 'Luciana', '-o', T / f'f{i}.aiff', f); roda('ffmpeg', '-y', '-v', 'error', '-i', T / f'f{i}.aiff', o)
     else: (T / 'f.ps1').write_text(f"Add-Type -AssemblyName System.Speech; $s=New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SetOutputToWaveFile('{o}'); $s.Speak('{f}'); $s.Dispose()", encoding='utf-8-sig'); roda('powershell', '-ExecutionPolicy', 'Bypass', '-File', T / 'f.ps1')
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(o), '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-20', '-ac', '1', '-ar', '48000', '-f', 'f32le', '-'], capture_output=True, check=True); wav.append(np.frombuffer(r.stdout, np.float32))
