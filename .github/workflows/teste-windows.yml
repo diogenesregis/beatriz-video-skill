@@ -1,0 +1,20 @@
+name: teste no Windows
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: choco install ffmpeg-full espeak-ng -y --no-progress
+      - run: python -m pip install -r requirements.txt scikit-image
+      - run: python tests/teste_sintetico.py "$env:RUNNER_TEMP\t"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: folhas
+          path: ${{ runner.temp }}/t/**/verify/*.jpg

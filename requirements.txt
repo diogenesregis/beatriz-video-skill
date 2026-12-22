@@ -1,0 +1,6 @@
+numpy
+pillow
+keyring
+opencv-python-headless>=4.9,<5
+onnxruntime
+faster-whisper
