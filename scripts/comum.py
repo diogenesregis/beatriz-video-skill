@@ -101,13 +101,13 @@ def chave_magnific():
     """chave da API do Magnific, nunca gravada em arquivo nem impressa: variável MAGNIFIC_API_KEY ou cofre do sistema (Windows: Gerenciador de Credenciais, Mac: Keychain)"""
     k = os.environ.get('MAGNIFIC_API_KEY')
     if k: return k.strip()
+    if MAC:   # antes do keyring: ele pode ficar parado esperando uma janela de permissão
+        r = subprocess.run(['security', 'find-generic-password', '-s', 'magnific-api-key', '-w'], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip(): return r.stdout.strip()
     try:
         import keyring
         for u in ('cab', os.environ.get('USERNAME') or os.environ.get('USER') or ''):
             k = keyring.get_password('magnific-api-key', u)
             if k: return k.strip()
     except Exception: pass
-    if MAC:
-        r = subprocess.run(['security', 'find-generic-password', '-s', 'magnific-api-key', '-w'], capture_output=True, text=True)
-        if r.returncode == 0 and r.stdout.strip(): return r.stdout.strip()
     raise SystemExit('chave do Magnific não encontrada. A pessoa guarda uma vez, no terminal:  python -m keyring set magnific-api-key cab')

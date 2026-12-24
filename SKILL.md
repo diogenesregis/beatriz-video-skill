@@ -25,6 +25,7 @@ O erro que mais custa é texto em cima do rosto. Por isso o enquadramento é cal
 - Ela costuma repetir frase quando erra. Fica a última versão boa.
 - Se duas frases dizem a mesma coisa, fica uma.
 - O Whisper às vezes junta ou inventa palavra. Na dúvida, transcreva só o trecho.
+- `PODE TER GAGUEIRA`: ela disse algo como "Sua família… sua família tem" ou "para regu… para regularizar", e o Whisper escreveu a frase limpa. Transcreva pedaços de 0,5 a 1 s, corte a tentativa errada e, se a emenda cair no meio da frase, cubra com imagem de banco: no rosto dela dá pulo.
 
 **3. Enquadramento.** `python src/parede.py`. Mede o rosto no take inteiro, calcula os três planos e refaz o letreiro. **Abra `verify/enquadramento.jpg`:** o queixo fica acima da linha amarela e o letreiro aparece inteiro.
 - Parede sem letreiro ou câmera na mão: o script mantém a parede como foi gravada.

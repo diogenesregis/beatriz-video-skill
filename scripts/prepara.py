@@ -28,3 +28,6 @@ print(f'\nFALA (limiar {lim:.0f} dB). Corte sempre 0,05 a 0,10 s ANTES do iníci
 for q, (x, y) in enumerate(il):
     t = ' '.join(w for p, r, w in ws if x - .15 <= (p + r) / 2 < (il[q + 1][0] - .15 if q + 1 < len(il) else 1e9))
     print(f'{x:7.2f} -{y:7.2f}  pausa {il[q + 1][0] - y if q + 1 < len(il) else 0:4.2f}  {t}')
+for k, (p, r, w) in enumerate(ws):   # o Whisper esconde gagueira: escreve a frase limpa, mas uma palavra fica longa demais
+    prox = ws[k + 1][0] if k + 1 < len(ws) else r
+    if min(prox, r + .6) - p > .55 + .07 * len(w): print(f'PODE TER GAGUEIRA ou repetição em {p:.2f}-{prox:.2f} ("{w}" durou {min(prox, r + .6) - p:.1f} s): transcreva pedaços menores desse trecho antes de cortar')
