@@ -118,7 +118,7 @@ for pc in PLACAS:
     tipo = pc['tipo']; gr = tipo == 'gancho'; cx_ = tipo == 'caixinha'; passo = []; ant = None
     for e, *_ in pc['linhas']:
         t = 'titulo' if e == 'destaque' else e
-        passo.append(128 if cx_ and ant is None else 58 if cx_ else {(None, 'rotulo'): 62, (None, 'titulo'): 94 if gr else 86, ('rotulo', 'titulo'): 80, ('titulo', 'titulo'): 82 if gr else 72, ('titulo', 'apoio'): 54, ('apoio', 'apoio'): 44, ('rotulo', 'apoio'): 54}.get((ant, t), 60)); ant = t
+        passo.append(128 if cx_ and ant is None else 58 if cx_ else {(None, 'rotulo'): 62, (None, 'titulo'): 94 if gr else 86, ('rotulo', 'titulo'): 80, ('titulo', 'titulo'): 82 if gr else 72, ('titulo', 'apoio'): 54, ('apoio', 'apoio'): 44, ('rotulo', 'apoio'): 54, ('apoio', 'titulo'): 78}.get((ant, t), 60)); ant = t
     if 'barra' in pc: passo[-1] += 24
     h = sum(passo) + 38; k = min(1, 318 / h)
     if k < .9: raise SystemExit(f'placa com texto demais ({len(pc["linhas"])} linhas): no máximo 3 títulos, ou rótulo + 2 títulos + apoio')
